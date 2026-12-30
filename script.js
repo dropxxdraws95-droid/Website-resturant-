@@ -96,11 +96,14 @@ const MENU = [
 
 const COMBOS = [
   { id:'combo-family', name:'Special Family Combo', price:649, serves:'Serves 3–4',
-    includes:['Butter Chicken or Shahi Paneer','Dal Makhani','Jeera Rice','4 Butter Naan','Veg Manchurian','Hakka Chowmein'] },
+    includes:['Butter Chicken or Shahi Paneer','Dal Makhani','Jeera Rice','4 Butter Naan','Veg Manchurian','Hakka Chowmein'],
+    items:['butter-chicken','shahi-paneer','dal-makhani','jeera-rice','butter-naan','manchurian-veg','hakka-veg'] },
   { id:'combo-chinese', name:'Chinese Combo', price:225, serves:'Serves 1–2',
-    includes:['Veg Hakka Chowmein','Veg Manchurian','Spring onion topping'] },
+    includes:['Veg Hakka Chowmein','Veg Manchurian','Spring onion topping'],
+    items:['hakka-veg','manchurian-veg'] },
   { id:'combo-dal', name:'Dal Combo', price:199, serves:'Serves 2',
-    includes:['Dal Makhani','4 Butter Roti','Onion & lemon wedge'] },
+    includes:['Dal Makhani','4 Butter Roti','Onion & lemon wedge'],
+    items:['dal-makhani','butter-roti'] },
 ];
 
 const ALL_ITEMS = {};
@@ -128,6 +131,17 @@ function showToast(msg){
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function copyTextFallback(text, done){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  } catch(e){ /* clipboard unavailable — still confirm to the user */ }
+  if (done) done();
 }
 
 /* ---------------- cart state ---------------- */
@@ -191,12 +205,14 @@ function renderCart(){
   const entries = cartEntries();
   const count = cartItemCount();
   const t = totals();
+  const setText = (sel, v) => { const e = $(sel); if (e) e.textContent = v; };
+  const toggle = (sel, cls, force) => { const e = $(sel); if (e) e.classList.toggle(cls, force); };
 
-  $('#cartCount').textContent = count;
-  $('#drawerCount').textContent = count ? `(${count} item${count > 1 ? 's' : ''})` : '';
+  setText('#cartCount', count);
+  setText('#drawerCount', count ? `(${count} item${count > 1 ? 's' : ''})` : '');
 
   const box = $('#cartItems');
-  box.innerHTML = entries.map(e => {
+  if (box) box.innerHTML = entries.map(e => {
     const item = itemOf(e.id), k = cartKey(e.id, e.variant), unit = priceFor(item, e.variant);
     return `<div class="cart-line">
       <div class="cart-line-info">
@@ -212,36 +228,42 @@ function renderCart(){
     </div>`;
   }).join('');
 
-  $('#cartEmpty').classList.toggle('hidden', count > 0);
-  $('#clearCartBtn').classList.toggle('hidden', count === 0);
-  $('#billSub').textContent = fmt(t.subtotal);
-  $('#billGst').textContent = fmt(t.gst);
-  $('#billDiscRow').classList.toggle('hidden', !appliedPromo || t.discount === 0);
-  if (appliedPromo) { $('#promoName').textContent = '(' + PROMOS[appliedPromo].label + ')'; $('#billDisc').textContent = '−' + fmt(t.discount); }
-  $('#billTotal').textContent = fmt(t.total);
+  toggle('#cartEmpty', 'hidden', count > 0);
+  toggle('#clearCartBtn', 'hidden', count === 0);
+  setText('#billSub', fmt(t.subtotal));
+  setText('#billGst', fmt(t.gst));
+  toggle('#billDiscRow', 'hidden', !appliedPromo || t.discount === 0);
+  if (appliedPromo) { setText('#promoName', '(' + PROMOS[appliedPromo].label + ')'); setText('#billDisc', '−' + fmt(t.discount)); }
+  setText('#billTotal', fmt(t.total));
 
   const checkoutBtn = $('#checkoutBtn');
-  checkoutBtn.disabled = count === 0;
-  checkoutBtn.style.opacity = count ? '1' : '.5';
-  checkoutBtn.style.pointerEvents = count ? 'auto' : 'none';
+  if (checkoutBtn) {
+    checkoutBtn.disabled = count === 0;
+    checkoutBtn.style.opacity = count ? '1' : '.5';
+    checkoutBtn.style.pointerEvents = count ? 'auto' : 'none';
+  }
 
   const fc = $('#floatCart');
-  fc.classList.toggle('hidden', count === 0 || $('#cartDrawer').classList.contains('open'));
-  $('#floatCartTotal').textContent = fmt(t.total);
+  if (fc) {
+    const drawer = $('#cartDrawer');
+    fc.classList.toggle('hidden', count === 0 || (drawer && drawer.classList.contains('open')));
+  }
+  setText('#floatCartTotal', fmt(t.total));
 }
 
 /* ---------------- drawer open/close ---------------- */
 function openCart(){
-  $('#cartDrawer').classList.add('open');
-  $('#cartDrawer').setAttribute('aria-hidden', 'false');
-  $('#overlay').classList.remove('hidden');
-  $('#floatCart').classList.add('hidden');
+  const d = $('#cartDrawer'); if (!d) return;
+  d.classList.add('open');
+  d.setAttribute('aria-hidden', 'false');
+  const o = $('#overlay'); if (o) o.classList.remove('hidden');
+  const fc = $('#floatCart'); if (fc) fc.classList.add('hidden');
   document.body.classList.add('no-scroll');
 }
 function closeCart(){
-  $('#cartDrawer').classList.remove('open');
-  $('#cartDrawer').setAttribute('aria-hidden', 'true');
-  $('#overlay').classList.add('hidden');
+  const d = $('#cartDrawer');
+  if (d) { d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); }
+  const o = $('#overlay'); if (o) o.classList.add('hidden');
   document.body.classList.remove('no-scroll');
   renderCart();
 }
@@ -260,14 +282,15 @@ function variantRowHTML(item){
     <button type="button" class="variant-btn" data-variant-btn="Half">Half · ${fmt(item.half)}</button></div>`;
 }
 function menuCardHTML(item){
+  const dishUrl = 'dish.html?id=' + encodeURIComponent(item.id);
   const media = item.img
-    ? `<img class="menu-card-img" src="${item.img}" alt="${esc(item.name)}" loading="lazy">`
-    : `<div class="menu-card-noimg" aria-hidden="true">${item.icon || '🍽️'}</div>`;
+    ? `<a class="card-media" href="${dishUrl}" aria-label="View ${esc(item.name)}"><img class="menu-card-img" src="${item.img}" alt="${esc(item.name)}" loading="lazy"></a>`
+    : `<a class="card-media" href="${dishUrl}" aria-label="View ${esc(item.name)}"><div class="menu-card-noimg" aria-hidden="true">${item.icon || '🍽️'}</div></a>`;
   return `<article class="menu-card" data-item-root="${item.id}" data-variant="Full">
     ${media}
     <div class="menu-card-body">
       <div class="menu-name-row">
-        <h3 class="menu-card-name">${esc(item.name)}</h3>
+        <h3 class="menu-card-name"><a class="dish-link" href="${dishUrl}">${esc(item.name)}</a></h3>
         <span class="veg-badge${item.veg ? '' : ' nonveg'}" title="${item.veg ? 'Vegetarian' : 'Non-vegetarian'}" aria-label="${item.veg ? 'Vegetarian' : 'Non-vegetarian'}"></span>
       </div>
       ${item.pop ? '<span class="popular-tag">★ POPULAR</span>' : ''}
@@ -301,25 +324,29 @@ function filteredMenu(){
 }
 
 function renderMenu(){
+  const grid = $('#menuGrid'); if (!grid) return;
   const list = filteredMenu();
-  $('#menuGrid').innerHTML = list.map(menuCardHTML).join('');
-  $('#emptyState').classList.toggle('hidden', list.length > 0);
-  $('#resultCount').textContent = list.length
+  grid.innerHTML = list.map(menuCardHTML).join('');
+  const empty = $('#emptyState'); if (empty) empty.classList.toggle('hidden', list.length > 0);
+  const rc = $('#resultCount');
+  if (rc) rc.textContent = list.length
     ? `Showing ${list.length} dish${list.length > 1 ? 'es' : ''}${state.cat !== 'all' ? ' in ' + catLabel(state.cat) : ''}${state.vegOnly ? ' · veg only' : ''}${state.q ? ` · “${state.q}”` : ''}`
     : '';
 }
+
 function clearFilters(){
   state.q = ''; state.vegOnly = false; state.sort = 'popular'; state.cat = 'all';
-  $('#searchInput').value = '';
-  $('#searchClear').classList.add('hidden');
-  const vt = $('#vegToggle'); vt.classList.remove('on'); vt.setAttribute('aria-pressed', 'false');
-  $('#sortSelect').value = 'popular';
+  const si = $('#searchInput'); if (si) si.value = '';
+  const sc = $('#searchClear'); if (sc) sc.classList.add('hidden');
+  const vt = $('#vegToggle'); if (vt) { vt.classList.remove('on'); vt.setAttribute('aria-pressed', 'false'); }
+  const ss = $('#sortSelect'); if (ss) ss.value = 'popular';
   renderCatTabs(); renderMenu();
 }
 window.clearFilters = clearFilters;
 
 function renderCatTabs(){
-  $('#catTabs').innerHTML = CATEGORIES.map(c => {
+  const tabs = $('#catTabs'); if (!tabs) return;
+  tabs.innerHTML = CATEGORIES.map(c => {
     const n = c.id === 'all' ? MENU.length : MENU.filter(i => i.cat === c.id).length;
     return `<button type="button" role="tab" class="cat-tab${state.cat === c.id ? ' active' : ''}" data-cat="${c.id}" aria-selected="${state.cat === c.id}">${esc(c.label)} · ${n}</button>`;
   }).join('');
@@ -327,46 +354,56 @@ function renderCatTabs(){
 
 /* ---------------- signature / popular / combos / dish gallery ---------------- */
 function renderSignature(){
-  $('#signatureGrid').innerHTML = SIGNATURE_IDS.map(id => {
+  const grid = $('#signatureGrid'); if (!grid) return;
+  grid.innerHTML = SIGNATURE_IDS.map(id => {
     const item = itemOf(id);
     return `<article class="sig-card" data-item-root="${id}" data-variant="Full">
-      <img src="${item.img}" alt="${esc(item.name)}" loading="lazy">
+      <a class="card-media" href="dish.html?id=${item.id}" aria-label="View ${esc(item.name)}"><img src="${item.img}" alt="${esc(item.name)}" loading="lazy"></a>
       <div class="sig-body">
-        <h3>${esc(item.name)}</h3><p>${esc(item.desc || '')}</p>
+        <h3><a class="dish-link" href="dish.html?id=${item.id}">${esc(item.name)}</a></h3><p>${esc(item.desc || '')}</p>
         <div class="sig-foot"><span class="price">${fmt(item.price)}${item.half ? ' +' : ''}</span>${cardActionHTML(item, 'Full')}</div>
       </div></article>`;
   }).join('');
 }
+
 function renderPopular(){
+  const row = $('#popularRow'); if (!row) return;
   const items = [...MENU].filter(i => i.pop).sort((a,b) => b.pop - a.pop).slice(0, 8);
-  $('#popularRow').innerHTML = items.map(item => {
+  row.innerHTML = items.map(item => {
+    const dishUrl = 'dish.html?id=' + encodeURIComponent(item.id);
     const media = item.img
-      ? `<img src="${item.img}" alt="${esc(item.name)}" loading="lazy">`
-      : `<div class="menu-card-noimg" style="height:110px" aria-hidden="true">${item.icon || '🍽️'}</div>`;
+      ? `<a class="card-media" href="${dishUrl}" aria-label="View ${esc(item.name)}"><img src="${item.img}" alt="${esc(item.name)}" loading="lazy"></a>`
+      : `<a class="card-media" href="${dishUrl}" aria-label="View ${esc(item.name)}"><div class="menu-card-noimg" style="height:110px" aria-hidden="true">${item.icon || '🍽️'}</div></a>`;
     return `<article class="pop-card" data-item-root="${item.id}" data-variant="Full">
       ${media}
-      <div class="pop-body"><h4>${esc(item.name)}</h4>
+      <div class="pop-body"><h4><a class="dish-link" href="${dishUrl}">${esc(item.name)}</a></h4>
         <div class="pop-foot"><span class="price">${fmt(item.price)}${item.half ? ' +' : ''}</span>${cardActionHTML(item, 'Full')}</div>
       </div></article>`;
   }).join('');
 }
+
 function renderCombos(){
-  $('#comboGrid').innerHTML = COMBOS.map(c => `
+  const grid = $('#comboGrid'); if (!grid) return;
+  grid.innerHTML = COMBOS.map(c => `
     <article class="combo-card" data-item-root="${c.id}" data-variant="Full">
-      <h3>${esc(c.name)}</h3>
+      <h3><a class="dish-link" href="dish.html?id=${c.id}">${esc(c.name)}</a></h3>
       <div class="combo-price">${fmt(c.price)} <small>· ${esc(c.serves)}</small></div>
       <ul class="combo-includes">${c.includes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${cardActionHTML(ALL_ITEMS[c.id], 'Full')}
     </article>`).join('');
 }
+
 function renderDishGallery(){
+  const grid = $('#dishGalleryGrid'); if (!grid) return;
   const items = MENU.filter(i => i.img);
-  $('#dishGalleryGrid').innerHTML = items.map(item => `
-    <article class="dish-card" data-item-root="${item.id}" data-variant="Full">
-      <img src="${item.img}" alt="${esc(item.name)}" loading="lazy">
-      <div class="dish-body"><h4>${esc(item.name)}</h4>
+  grid.innerHTML = items.map(item => {
+    const dishUrl = 'dish.html?id=' + encodeURIComponent(item.id);
+    return `<article class="dish-card" data-item-root="${item.id}" data-variant="Full">
+      <a class="card-media" href="${dishUrl}" aria-label="View ${esc(item.name)}"><img src="${item.img}" alt="${esc(item.name)}" loading="lazy"></a>
+      <div class="dish-body"><h4><a class="dish-link" href="${dishUrl}">${esc(item.name)}</a></h4>
         <div class="dish-foot"><span class="price">${fmt(item.price)}${item.half ? ' +' : ''}</span>${cardActionHTML(item, 'Full')}</div>
-      </div></article>`).join('');
+      </div></article>`;
+  }).join('');
 }
 
 /* ---------------- slideshow & marquee ---------------- */
@@ -433,17 +470,19 @@ function billHTML(t){
     <div class="bill-total"><span>To Pay</span><strong>${fmt(t.total)}</strong></div>`;
 }
 function renderSummary(){
+  if (!$('#summaryItems')) return;
   const t = totals();
   $('#summaryItems').innerHTML = cartEntries().map(e => {
     const item = itemOf(e.id);
     return `<div class="summary-line"><span>${esc(item.name)}${item.half ? ' (' + e.variant + ')' : ''} × ${e.qty}</span><span>${fmt(priceFor(item, e.variant) * e.qty)}</span></div>`;
   }).join('');
-  $('#summaryBill').innerHTML = billHTML(t);
-  $('#qrAmount').textContent = fmt(t.total);
-  $('#codAmount').textContent = fmt(t.total);
-  $('#payBtnAmount').textContent = fmt(t.total);
+  const sb = $('#summaryBill'); if (sb) sb.innerHTML = billHTML(t);
+  const qa = $('#qrAmount'); if (qa) qa.textContent = fmt(t.total);
+  const ca = $('#codAmount'); if (ca) ca.textContent = fmt(t.total);
+  const pb = $('#payBtnAmount'); if (pb) pb.textContent = fmt(t.total);
   drawDemoQR(t.total);
 }
+
 function drawDemoQR(amount){
   const cv = $('#upiQr'); if (!cv) return;
   const ctx = cv.getContext('2d'); if (!ctx) return;
@@ -476,21 +515,30 @@ function setPayMethod(method){
 function setOrderType(type){
   checkout.type = type;
   $$('#orderTypeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
-  $('#addressField').classList.toggle('hidden', type === 'pickup');
+  const af = $('#addressField'); if (af) af.classList.toggle('hidden', type === 'pickup');
   renderSummary();
 }
+
 function openCheckoutModal(){
   if (!cartItemCount()) { showToast('Your cart is empty — add something tasty first.'); return; }
+  if (!$('#checkoutModal')) {
+    /* Sub-pages don't carry the checkout modal — hand off to the home page checkout. */
+    try { sessionStorage.setItem('shk-open-checkout', '1'); } catch(e){}
+    location.href = 'index.html';
+    return;
+  }
   closeCart();
   setPayMethod(checkout.pay);
   renderSummary();
   $('#checkoutModal').classList.remove('hidden');
   document.body.classList.add('no-scroll');
 }
+
 function closeCheckoutModal(){
-  $('#checkoutModal').classList.add('hidden');
+  const m = $('#checkoutModal'); if (m) m.classList.add('hidden');
   document.body.classList.remove('no-scroll');
 }
+
 function showFormError(msg){
   const el = $('#formError');
   el.textContent = msg; el.classList.remove('hidden');
@@ -512,6 +560,7 @@ function cardBrand(num){
 }
 function placeOrder(ev){
   ev.preventDefault();
+  if (!$('#checkoutForm')) return;
   const t = totals();
   if (!cartItemCount()) return showFormError('Your cart is empty.');
 
@@ -631,8 +680,9 @@ function openLightbox(imgEl){
   document.body.classList.add('no-scroll');
 }
 function closeLightbox(){
-  $('#lightbox').classList.add('hidden');
-  if ($('#cartDrawer').classList.contains('open') === false) document.body.classList.remove('no-scroll');
+  const lb = $('#lightbox'); if (lb) lb.classList.add('hidden');
+  const d = $('#cartDrawer');
+  if (!d || !d.classList.contains('open')) document.body.classList.remove('no-scroll');
 }
 
 /* ---------------- events ---------------- */
@@ -645,6 +695,16 @@ document.addEventListener('click', ev => {
 
   const dec = ev.target.closest('[data-dec]');
   if (dec) { const e = cart[dec.dataset.dec]; if (e) setQty(e.id, e.variant, e.qty - 1); return; }
+
+  const cp = ev.target.closest('.copy-address-btn');
+  if (cp) {
+    const addrEl = $('#addressText');
+    const txt = (cp.dataset.copy || (addrEl && addrEl.textContent) || 'C-4, Plot 7, Ground Floor, Guru Nanak Pura, Opposite V3S Mall, Laxmi Nagar, New Delhi — 110092').trim();
+    const done = () => showToast('Address copied — see you soon!');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => copyTextFallback(txt, done));
+    else copyTextFallback(txt, done);
+    return;
+  }
 
   const vb = ev.target.closest('[data-variant-btn]');
   if (vb) {
@@ -692,37 +752,48 @@ document.addEventListener('click', ev => {
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') {
     closeLightbox();
-    if (!$('#successModal').classList.contains('hidden')) { $('#successModal').classList.add('hidden'); document.body.classList.remove('no-scroll'); }
-    else if (!$('#checkoutModal').classList.contains('hidden')) closeCheckoutModal();
+    const sm = $('#successModal'), cm = $('#checkoutModal');
+    if (sm && !sm.classList.contains('hidden')) { sm.classList.add('hidden'); document.body.classList.remove('no-scroll'); }
+    else if (cm && !cm.classList.contains('hidden')) closeCheckoutModal();
     else closeCart();
   }
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  if (ev.key === '/' && !typing) { ev.preventDefault(); $('#searchInput').focus(); $('#menu').scrollIntoView({ behavior: 'smooth' }); }
+  if (ev.key === '/' && !typing) {
+    ev.preventDefault();
+    const si = $('#searchInput');
+    if (si) { si.focus(); const m = $('#menu'); if (m) m.scrollIntoView({ behavior: 'smooth' }); }
+  }
 });
 
 function bindEvents(){
-  $('#hamburger').addEventListener('click', () => {
-    const nav = $('#mainNav'), open = nav.classList.toggle('open');
-    $('#hamburger').setAttribute('aria-expanded', open ? 'true' : 'false');
+  const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
+
+  on($('#hamburger'), 'click', e => {
+    const nav = $('#mainNav'); if (!nav) return;
+    const open = nav.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
   $$('#mainNav a').forEach(a => a.addEventListener('click', () => {
-    $('#mainNav').classList.remove('open');
-    $('#hamburger').setAttribute('aria-expanded', 'false');
+    const nav = $('#mainNav'); if (nav) nav.classList.remove('open');
+    const h = $('#hamburger'); if (h) h.setAttribute('aria-expanded', 'false');
   }));
 
-  $('#cartOpenBtn').addEventListener('click', openCart);
-  $('#floatCart').addEventListener('click', openCart);
-  $('#cartClose').addEventListener('click', closeCart);
-  $('#overlay').addEventListener('click', closeCart);
-  $('#clearCartBtn').addEventListener('click', () => {
-    cart = {}; appliedPromo = null; $('#promoInput').value = ''; $('#promoMsg').textContent = '';
+  on($('#cartOpenBtn'), 'click', openCart);
+  on($('#floatCart'), 'click', openCart);
+  on($('#cartClose'), 'click', closeCart);
+  on($('#overlay'), 'click', closeCart);
+  on($('#clearCartBtn'), 'click', () => {
+    cart = {}; appliedPromo = null;
+    const pi = $('#promoInput'); if (pi) pi.value = '';
+    const pm = $('#promoMsg'); if (pm) pm.textContent = '';
     persistCart(); renderCart();
     MENU.concat(COMBOS).forEach(i => refreshItem(i.id));
     showToast('Cart cleared.');
   });
-  $('#promoApply').addEventListener('click', () => {
-    const code = $('#promoInput').value.trim().toUpperCase();
-    const msg = $('#promoMsg');
+  const applyPromo = () => {
+    const input = $('#promoInput'), msg = $('#promoMsg');
+    if (!input || !msg) return;
+    const code = input.value.trim().toUpperCase();
     if (!code) { msg.textContent = ''; return; }
     if (PROMOS[code]) {
       appliedPromo = code;
@@ -734,49 +805,52 @@ function bindEvents(){
       msg.textContent = 'That code is not valid. Try WELCOME10.';
     }
     renderCart();
-  });
-  $('#promoInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#promoApply').click(); } });
+  };
+  on($('#promoApply'), 'click', applyPromo);
+  on($('#promoInput'), 'keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } });
 
-  $('#checkoutBtn').addEventListener('click', openCheckoutModal);
-  $('#checkoutForm').addEventListener('submit', placeOrder);
+  on($('#checkoutBtn'), 'click', openCheckoutModal);
+  on($('#checkoutForm'), 'submit', placeOrder);
 
   let searchTimer = null;
-  $('#searchInput').addEventListener('input', e => {
-    $('#searchClear').classList.toggle('hidden', !e.target.value);
+  on($('#searchInput'), 'input', e => {
+    const sc = $('#searchClear'); if (sc) sc.classList.toggle('hidden', !e.target.value);
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => { state.q = e.target.value; renderMenu(); }, 150);
   });
-  $('#searchClear').addEventListener('click', () => {
-    $('#searchInput').value = ''; state.q = '';
-    $('#searchClear').classList.add('hidden'); renderMenu(); $('#searchInput').focus();
+  on($('#searchClear'), 'click', () => {
+    const si = $('#searchInput'); if (si) { si.value = ''; si.focus(); }
+    state.q = '';
+    const sc = $('#searchClear'); if (sc) sc.classList.add('hidden');
+    renderMenu();
   });
-  $('#vegToggle').addEventListener('click', e => {
+  on($('#vegToggle'), 'click', e => {
     state.vegOnly = !state.vegOnly;
     e.currentTarget.classList.toggle('on', state.vegOnly);
     e.currentTarget.setAttribute('aria-pressed', state.vegOnly ? 'true' : 'false');
     renderMenu();
   });
-  $('#sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderMenu(); });
+  on($('#sortSelect'), 'change', e => { state.sort = e.target.value; renderMenu(); });
 
-  /* card number formatting + brand */
-  $('#cardNum').addEventListener('input', e => {
+  on($('#cardNum'), 'input', e => {
     const d = e.target.value.replace(/\D/g, '').slice(0, 16);
     e.target.value = d.replace(/(.{4})/g, '$1 ').trim();
-    $('#cardBrand').textContent = cardBrand(d);
+    const b = $('#cardBrand'); if (b) b.textContent = cardBrand(d);
   });
-  $('#cardExp').addEventListener('input', e => {
-    let d = e.target.value.replace(/\D/g, '').slice(0, 4);
+  on($('#cardExp'), 'input', e => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 4);
     e.target.value = d.length > 2 ? d.slice(0,2) + '/' + d.slice(2) : d;
   });
-  $('#cardCvv').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0,3); });
+  on($('#cardCvv'), 'input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0,3); });
 
-  $('#lightboxClose').addEventListener('click', closeLightbox);
-  $('#lightbox').addEventListener('click', e => { if (e.target === e.currentTarget) closeLightbox(); });
+  on($('#lightboxClose'), 'click', closeLightbox);
+  const lb = $('#lightbox');
+  on(lb, 'click', e => { if (e.target === e.currentTarget) closeLightbox(); });
 
   window.addEventListener('scroll', () => {
-    $('#backTop').classList.toggle('show', window.scrollY > 600);
+    const bt = $('#backTop'); if (bt) bt.classList.toggle('show', window.scrollY > 600);
   }, { passive: true });
-  $('#backTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  on($('#backTop'), 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
 
 /* ---------------- reveal on scroll ---------------- */
@@ -788,6 +862,22 @@ function initReveal(){
   }, { threshold: 0.08 });
   els.forEach(el => io.observe(el));
 }
+
+/* ---------------- shared API for sub-pages ---------------- */
+function setMenuState(patch){
+  Object.assign(state, patch || {});
+  const si = $('#searchInput'); if (si) si.value = state.q || '';
+  const sc = $('#searchClear'); if (sc) sc.classList.toggle('hidden', !state.q);
+  const vt = $('#vegToggle'); if (vt) { vt.classList.toggle('on', !!state.vegOnly); vt.setAttribute('aria-pressed', state.vegOnly ? 'true' : 'false'); }
+  const ss = $('#sortSelect'); if (ss) ss.value = state.sort;
+  renderCatTabs(); renderMenu();
+}
+window.SHK = {
+  MENU, CATEGORIES, COMBOS, ALL_ITEMS,
+  itemOf, priceFor, fmt, esc, catLabel,
+  addToCart, setQty, qtyInCart, cartItemCount, totals,
+  controlHTML, menuCardHTML, openCart, closeCart, showToast, setMenuState,
+};
 
 /* ---------------- init ---------------- */
 renderCatTabs();
@@ -803,3 +893,9 @@ updateOpenStatus();
 setInterval(updateOpenStatus, 60000);
 bindEvents();
 initReveal();
+try {
+  if (sessionStorage.getItem('shk-open-checkout')) {
+    sessionStorage.removeItem('shk-open-checkout');
+    if ($('#checkoutModal') && cartItemCount()) openCheckoutModal();
+  }
+} catch(e){}

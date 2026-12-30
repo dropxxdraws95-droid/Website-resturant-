@@ -20,6 +20,13 @@ Static site (plain HTML/CSS/JS) — no build step, deploy-ready for **Vercel**.
   full order text pre-filled to the restaurant's number
 - Google reviews (4.9 ★), payments info, address, embedded Google Map, photo lightbox
 - Fully responsive + keyboard accessible (`/` focuses menu search, `Esc` closes dialogs)
+- **Multi-page site** — every card, badge, tile and footer link goes somewhere useful:
+  - `menu.html` — full menu page with shareable deep links (`?cat=chinese`, `?q=momos`, `?veg=1`, `?sort=low`)
+  - `dish.html?id=…` — a page per dish/combo: Half/Full + quantity picker, live price, Add/Order/WhatsApp, related dishes
+  - `combos.html` — combos with every included dish linked to its page
+  - `gallery.html` — photo gallery with Food / Thali / Dining Hall filters and +ADD on each dish photo
+  - `visit.html` — address with Copy/Share buttons, live Open-now status, opening-hours table (today highlighted), embedded map + Google Maps directions to the listing
+  - `reviews.html` — 4.9★ Google reviews (click any card to open the listing) + a "rate your meal" star widget
 
 > **Payments note:** online payment in checkout is a *simulation* (no real money moves).
 > Orders still work end-to-end — the kitchen confirms on call/WhatsApp. To accept live
@@ -40,9 +47,17 @@ python3 -m http.server 8000
 ## Project structure
 
 ```
-index.html      page markup (offer strip, hero, menu, combos, reviews, checkout…)
+index.html      home page (offer strip, hero, menu, combos, reviews, checkout…)
+menu.html       full menu page (deep-linkable filters)
+dish.html       dish detail page (?id=…), rendered by dish.js
+combos.html     combos page (includes link to dish pages)
+gallery.html    photo gallery with filters + quick ADD
+visit.html      visit page — map, hours, copy/share address
+reviews.html    reviews page + rate-your-meal widget
 styles.css      all styling (single file — formerly styles.css + styles-v2.css)
-script.js       menu data, cart, checkout, slideshow, lightbox, open-now status
+script.js       shared data + cart/checkout/slideshow/lightbox (runs on every page)
+pages.js        sub-page behaviours (deep links, gallery filters, share, rating)
+dish.js         dish-page behaviour (variants, quantity, related dishes)
 assets/google/  dish & dining-hall photos
 vercel.json     Vercel build (none) + caching/security headers
 ```
