@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Menu — Second House Kitchen | Order Online</title>
+<meta name="description" content="Second House Kitchen full menu: breakfast, starters, pizza, pasta, rolls, momos, Chinese, main course, breads, rice, shakes and combos. Free home delivery in Laxmi Nagar, East Delhi.">
+<meta name="theme-color" content="#7A1212">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%239E1B1B'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23FACC15' font-family='Georgia'>S</text></svg>">
+</head>
+<body>
+<!-- HEADER -->
+<header class="header" id="top">
+  <div class="header-in">
+    <a class="brand" href="index.html">
+      <span class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#FACC15" stroke-width="1.8" stroke-linecap="round"><path d="M6 2v7M3.5 2v4a2.5 2.5 0 0 0 5 0V2M6 9v13M12 2c-1.5 1.8-2 4.5-2 7h2v13M18 2v20M18 2c2 1.5 2.5 5 0 7H18"/></svg>
+      </span>
+      <span>
+        <strong>SECOND HOUSE</strong>
+        <small>KITCHEN · INDIAN | CONTINENTAL | CHINESE</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="mainNav">
+      <a href="index.html">Home</a>
+      <a class="active" href="menu.html">Menu</a>
+      <a href="combos.html">Combos</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="visit.html">Visit Us</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="call-btn" href="tel:+919667979713">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+        <span>96679 79713</span>
+      </a>
+      <button class="cart-btn" id="cartOpenBtn" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span class="cart-label">Cart</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="subhero">
+  <div class="wrap">
+    <p class="eyebrow">OUR MENU · PRICES IN ₹ · FREE HOME DELIVERY</p>
+    <h1>What are you <span>craving</span> today?</h1>
+    <p class="subhero-sub">Search 57 dishes, filter veg-only, pick Half or Full — and tap any dish photo or name to open its own page.</p>
+    <div class="btn-row">
+      <a class="btn btn-gold btn-lg" href="combos.html">View Combos</a>
+      <a class="btn btn-outline-light btn-lg" href="tel:+919667979713">Call 96679 79713</a>
+      <a class="btn btn-outline-light btn-lg" href="visit.html">Visit Us</a>
+    </div>
+  </div>
+</section>
+
+<section id="menu" class="menu-section" style="border-top:none">
+  <div class="wrap">
+    <div class="toolbar">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#9E1B1B" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Search paneer tikka, momos, dal makhani, shakes…"><button type="button" id="searchClear" class="search-clear hidden" aria-label="Clear search">✕</button>
+      </label>
+      <div class="veg-toggle" title="Show veg only">
+        <span class="veg-dot veg"></span> Veg only
+        <button type="button" id="vegToggle" class="switch" aria-pressed="false" aria-label="Toggle veg only"><span class="switch-knob"></span></button>
+      </div>
+      <select id="sortSelect" class="sort-select" aria-label="Sort menu">
+        <option value="popular">Sort: Popular first</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="az">Name: A to Z</option>
+      </select>
+    </div>
+    <div class="cat-tabs" id="catTabs" role="tablist"></div>
+    <p class="result-count" id="resultCount"></p>
+    <div class="menu-grid" id="menuGrid"></div>
+    <div class="empty-state hidden" id="emptyState">
+      <div class="empty-icon">★</div>
+      <h3>Nothing matched that craving</h3>
+      <p>Try a different search — or call us at <a href="tel:+919667979713">96679 79713</a> and we will help you order.</p>
+      <button class="btn btn-red" onclick="clearFilters()">Clear filters</button>
+    </div>
+    <div class="page-cta-band">
+      <a class="btn btn-red btn-lg" href="combos.html">See Family Combos</a>
+      <a class="btn btn-outline-dark btn-lg" href="gallery.html">See Dish Photos</a>
+      <a class="btn btn-outline-dark btn-lg" href="https://wa.me/919667979713?text=Hi%20Second%20House%20Kitchen%2C%20I%20want%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div>
+      <strong>SECOND HOUSE KITCHEN</strong>
+      <p>Indian · Continental · Chinese<br>Breakfast | Lunch | Dinner · Free Home Delivery<br>C-4, Plot 7, Ground Floor, Guru Nanak Pura, Opposite V3S Mall, Laxmi Nagar, New Delhi — 110092<br>Open Daily 8 AM – 12:30 AM · ★ 4.9 on Google</p>
+    </div>
+    <div>
+      <strong>Order</strong>
+      <p><a href="tel:+919667979713">96679 79713</a><br><a href="menu.html">Full Menu</a> · <a href="combos.html">Combos</a><br><a href="gallery.html">Gallery</a> · <a href="reviews.html">Reviews</a><br><a href="visit.html">Visit Us</a> · <a href="index.html">Home</a></p>
+    </div>
+    <div>
+      <strong>We accept</strong>
+      <p>UPI · Cards · Net Banking<br>Wallets · Cash on Delivery</p>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 Second House Kitchen · Prices as per printed menu (₹). Mineral water &amp; soft drinks at MRP. Made with care — ghar jaisa khana.</p>
+</footer>
+<!-- FLOATING -->
+<button type="button" class="back-top" id="backTop" aria-label="Back to top" title="Back to top">↑</button>
+<a class="float-call" href="tel:+919667979713" aria-label="Call Second House Kitchen">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+</a>
+<button class="float-cart hidden" id="floatCart">View Cart · <span id="floatCartTotal">₹0</span></button>
+
+
+<!-- CART DRAWER -->
+<div class="overlay hidden" id="overlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+  <div class="cart-head">
+    <h3>Your Order <span class="cart-head-count" id="drawerCount"></span></h3>
+    <button type="button" class="clear-cart-btn hidden" id="clearCartBtn">Clear all</button><button type="button" class="icon-btn" id="cartClose" aria-label="Close cart">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-empty" id="cartEmpty">
+    <div class="empty-icon">★</div>
+    <p>Your cart is hungry.</p><span>Add something tasty from the menu.</span>
+    <button class="btn btn-red" onclick="closeCart();document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Browse Menu</button>
+  </div>
+  <div class="promo-box">
+    <input id="promoInput" placeholder="Promo code — try WELCOME10">
+    <button id="promoApply" class="btn btn-outline-dark btn-sm">Apply</button>
+  </div>
+  <p class="promo-msg" id="promoMsg"></p>
+  <div class="bill" id="billBox">
+    <div><span>Subtotal</span><strong id="billSub">₹0</strong></div>
+    <div><span>GST (5%)</span><strong id="billGst">₹0</strong></div>
+    <div><span>Delivery</span><strong class="free">FREE</strong></div>
+    <div class="bill-discount hidden" id="billDiscRow"><span>Discount <em id="promoName"></em></span><strong id="billDisc">−₹0</strong></div>
+    <div class="bill-total"><span>To Pay</span><strong id="billTotal">₹0</strong></div>
+  </div>
+  <button class="btn btn-gold btn-block btn-lg" id="checkoutBtn">Proceed to Checkout →</button>
+  <p class="cart-foot-note">Free home delivery · Pay via UPI, Card, Net Banking, Wallet or Cash on Delivery</p>
+</aside>
+
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>
