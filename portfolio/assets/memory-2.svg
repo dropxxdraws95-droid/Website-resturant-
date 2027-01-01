@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Placeholder blue hour scene">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eb8ff"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#081426"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#s)"/>
+  <circle cx="400" cy="330" r="100" fill="#e0f2ff" opacity=".9"/>
+  <path d="M0 430 L120 350 L240 430 L360 340 L500 430 L640 360 L800 430 L800 600 L0 600 Z" fill="#12335e"/>
+  <path d="M0 500 L180 430 L340 500 L520 440 L680 510 L800 470 L800 600 L0 600 Z" fill="#081426"/>
+</svg>

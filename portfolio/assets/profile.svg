@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" role="img" aria-label="Placeholder portrait illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173963"/><stop offset="1" stop-color="#081426"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#8fd3ff" opacity=".28"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="720" fill="url(#bg)"/>
+  <rect width="600" height="720" fill="url(#dots)"/>
+  <circle cx="300" cy="272" r="150" fill="#5eb8ff" opacity=".16"/>
+  <path d="M110 720 C124 560 196 498 300 498 C404 498 476 560 490 720 Z" fill="#1d4f8a" stroke="#8fd3ff" stroke-width="3"/>
+  <path d="M256 498 L300 566 L344 498" fill="none" stroke="#5eb8ff" stroke-width="4" stroke-linecap="round"/>
+  <rect x="268" y="438" width="64" height="74" rx="24" fill="#e6c1a0"/>
+  <ellipse cx="300" cy="316" rx="118" ry="138" fill="#f0cbaa"/>
+  <path d="M180 306 C176 206 232 164 300 164 C372 164 426 208 420 304 C404 264 378 240 342 234 C300 254 240 246 180 306 Z" fill="#0d1e38"/>
+  <rect x="222" y="296" width="66" height="50" rx="14" fill="#f0f7ff" fill-opacity=".18" stroke="#0d1e38" stroke-width="6"/>
+  <rect x="312" y="296" width="66" height="50" rx="14" fill="#f0f7ff" fill-opacity=".18" stroke="#0d1e38" stroke-width="6"/>
+  <path d="M288 318 H312" stroke="#0d1e38" stroke-width="6"/>
+  <circle cx="255" cy="321" r="6" fill="#0d1e38"/><circle cx="345" cy="321" r="6" fill="#0d1e38"/>
+  <path d="M272 388 Q300 412 328 388" fill="none" stroke="#0d1e38" stroke-width="5" stroke-linecap="round"/>
+  <path d="M176 314 C176 196 232 152 300 152 C368 152 424 196 424 314" fill="none" stroke="#5eb8ff" stroke-width="12" stroke-linecap="round"/>
+  <rect x="156" y="292" width="30" height="72" rx="14" fill="#5eb8ff"/>
+  <rect x="414" y="292" width="30" height="72" rx="14" fill="#5eb8ff"/>
+  <text x="88" y="150" font-family="monospace" font-size="28" fill="#8fd3ff">✦</text>
+  <text x="480" y="210" font-family="monospace" font-size="22" fill="#5eb8ff">✧</text>
+  <text x="300" y="668" text-anchor="middle" font-family="monospace" font-size="18" letter-spacing="3" fill="#eef5ff" opacity=".8">REPLACE WITH YOUR PHOTO</text>
+</svg>

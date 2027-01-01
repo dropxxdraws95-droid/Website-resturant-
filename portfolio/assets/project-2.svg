@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="Placeholder game mockup">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#102c55"/><stop offset="1" stop-color="#07152b"/></linearGradient></defs>
+  <rect width="1200" height="700" fill="url(#g)"/>
+  <circle cx="920" cy="190" r="110" fill="#5eb8ff" opacity=".18"/>
+  <circle cx="920" cy="190" r="64" fill="#8fd3ff" opacity=".85"/>
+  <rect x="0" y="520" width="1200" height="180" fill="#122f57"/>
+  <rect x="0" y="520" width="1200" height="10" fill="#5eb8ff"/>
+  <g fill="#38bdf8">
+    <rect x="120" y="430" width="180" height="90" rx="10"/>
+    <rect x="440" y="370" width="180" height="150" rx="10"/>
+    <rect x="820" y="450" width="220" height="70" rx="10"/>
+  </g>
+  <rect x="500" y="290" width="60" height="80" rx="12" fill="#e0f2ff"/>
+  <circle cx="530" cy="270" r="22" fill="#5eb8ff"/>
+  <text x="80" y="110" font-family="monospace" font-size="42" font-weight="700" fill="#eef5ff">SCORE 04,280</text>
+  <text x="80" y="160" font-family="monospace" font-size="24" fill="#8fd3ff">COMBO x8  •  LEVEL 03</text>
+  <circle cx="240" cy="250" r="14" fill="#5eb8ff"/><circle cx="310" cy="210" r="10" fill="#5eb8ff"/><circle cx="365" cy="255" r="12" fill="#5eb8ff"/>
+</svg>
